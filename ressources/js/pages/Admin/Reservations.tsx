@@ -1,0 +1,20 @@
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import ReservationBadge from '@/Components/ReservationBadge';
+import { Reservation } from '@/types/domain';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { FormEvent, useState } from 'react';
+
+type RoomOption = { id: number; name: string; code: string };
+export default function Reservations({ reservations, rooms, filters }: { reservations: Reservation[]; rooms: RoomOption[]; filters: Record<string, string> }) {
+    const [form, setForm] = useState({ status: filters.status || '', date: filters.date || '', room_id: filters.room_id || '', requester: filters.requester || '' });
+    const [notes, setNotes] = useState<Record<number, string>>({});
+    const errors = usePage().props.errors as Record<string, string>;
+    const search = (e: FormEvent) => { e.preventDefault(); router.get(route('admin.reservations.index'), form, { preserveState: true }); };
+    const approve = (r: Reservation) => { if (window.confirm(`Approuver la demande de ${r.user?.name} ?`)) router.patch(route('admin.reservations.approve', r.id)); };
+    const reject = (r: Reservation) => { if (window.confirm(`Refuser la demande de ${r.user?.name} ?`)) router.patch(route('admin.reservations.reject', r.id), { admin_note: notes[r.id] || '' }); };
+    return <AuthenticatedLayout header="Demandes de réservation"><Head title="Demandes" />
+        <form onSubmit={search} className="mb-6 grid gap-3 rounded-xl border bg-white p-4 sm:grid-cols-2 lg:grid-cols-5"><label className="text-sm">Statut<select className="mt-1 w-full rounded border-slate-300" value={form.status} onChange={e => setForm({ ...form, status: e.target.value })}><option value="">Tous</option><option value="pending">En attente</option><option value="approved">Approuvée</option><option value="rejected">Refusée</option><option value="canceled">Annulée</option></select></label><label className="text-sm">Date<input type="date" className="mt-1 w-full rounded border-slate-300" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} /></label><label className="text-sm">Espace<select className="mt-1 w-full rounded border-slate-300" value={form.room_id} onChange={e => setForm({ ...form, room_id: e.target.value })}><option value="">Tous</option>{rooms.map(room => <option key={room.id} value={room.id}>{room.name}</option>)}</select></label><label className="text-sm">Demandeur<input className="mt-1 w-full rounded border-slate-300" value={form.requester} onChange={e => setForm({ ...form, requester: e.target.value })} /></label><button className="self-end rounded bg-indigo-700 px-4 py-2 text-white">Filtrer</button></form>
+        {errors.status && <p role="alert" className="mb-4 rounded bg-rose-50 p-3 text-rose-700">{errors.status}</p>}
+        {reservations.length ? <div className="space-y-4">{reservations.map(r => <article key={r.id} className="rounded-xl border bg-white p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><Link href={route('reservations.show', r.id)} className="font-semibold text-indigo-700">{r.room.name}</Link><p className="text-sm text-slate-600">{r.user?.name} · {r.user?.email}</p><p className="text-sm text-slate-600">{r.date.substring(0, 10)} · {r.start_time.substring(0, 5)}–{r.end_time.substring(0, 5)}</p></div><ReservationBadge status={r.status} /></div><p className="mt-3 whitespace-pre-wrap">{r.purpose}</p>{r.admin_note && <p className="mt-2 text-sm">Note : {r.admin_note}</p>}{r.status === 'pending' && <div className="mt-4 flex flex-wrap items-end gap-3"><button onClick={() => approve(r)} className="rounded bg-emerald-700 px-4 py-2 text-white">Approuver</button><label className="text-sm">Note facultative<input className="mt-1 block rounded border-slate-300" value={notes[r.id] || ''} onChange={e => setNotes({ ...notes, [r.id]: e.target.value })} /></label><button onClick={() => reject(r)} className="rounded border border-rose-600 px-4 py-2 text-rose-700">Refuser</button></div>}</article>)}</div> : <p className="rounded-xl border bg-white p-6 text-slate-600">Aucune demande pour ces filtres.</p>}
+    </AuthenticatedLayout>;
+}
