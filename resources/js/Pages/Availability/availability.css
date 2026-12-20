@@ -1,0 +1,53 @@
+.availability-page {
+  width: min(100% - 2rem, 68rem);
+  margin-inline: auto;
+  padding-block: clamp(2rem, 6vw, 4rem);
+  color: #142d49;
+}
+
+.availability-heading p,
+.availability-results > p { color: #4b5d70; }
+.availability-eyebrow { margin-bottom: .25rem; font-weight: 700; }
+.availability-heading h1 { margin: 0 0 .5rem; font-size: clamp(1.75rem, 4vw, 2.5rem); }
+.availability-heading p { margin-block: 0; }
+
+.availability-form,
+.availability-results {
+  margin-top: 1.5rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #d7e0e9;
+  border-radius: .5rem;
+  background: #fff;
+}
+
+.availability-form { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.availability-form label { flex: 1 1 12rem; font-weight: 600; }
+.availability-form input,
+.availability-form select,
+.availability-actions button {
+  min-height: 2.75rem;
+  padding: .5rem .75rem;
+  border: 1px solid #8193a7;
+  border-radius: .3rem;
+  font: inherit;
+}
+.availability-form input,
+.availability-form select { display: block; width: 100%; margin-top: .375rem; background: #fff; }
+.availability-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.availability-error { flex-basis: 100%; margin: 0; color: #9b1c1c; }
+.availability-actions button { border-color: #142d49; background: #142d49; color: #fff; font-weight: 600; cursor: pointer; }
+.availability-actions .secondary { background: #fff; color: #142d49; }
+.availability-actions button:disabled { cursor: wait; opacity: .65; }
+.availability-results h2 { margin-top: 0; }
+.availability-table-wrap { margin-top: 1rem; overflow-x: auto; }
+.availability-results table { width: 100%; min-width: 42rem; border-collapse: collapse; }
+.availability-results th,
+.availability-results td { padding: .75rem; border-bottom: 1px solid #d7e0e9; text-align: left; vertical-align: top; }
+.availability-results thead { background: #eef3f8; }
+.availability-results th small { display: block; color: #66788a; font-weight: 400; }
+.availability-results a { color: #245b90; font-weight: 600; white-space: nowrap; }
+
+@media (max-width: 36rem) {
+  .availability-form { flex-direction: column; align-items: stretch; }
+  .availability-form label { flex: auto; }
+}
